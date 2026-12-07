@@ -7,10 +7,12 @@
 <title>Contacto</title>
 <style>
   :root {
-    --color: #1f4e79;      /* color principal de la empresa */
-    --fondo: #eef2f6;
-    --texto: #1c2430;
-    --suave: #5b6676;
+    --rojo:   #97312e;     /* rojo M3 */
+    --oscuro: #25282a;     /* gris oscuro M3 */
+    --color:  var(--rojo);
+    --fondo:  #eceeef;
+    --texto:  #25282a;
+    --suave:  #646a70;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -31,18 +33,27 @@
     box-shadow: 0 8px 30px rgba(0,0,0,.08);
     align-self: flex-start;
   }
-  .banner { height: 96px; background: var(--color); }
+  .banner {
+    position: relative; height: 112px; overflow: hidden;
+    background: var(--oscuro); border-bottom: 4px solid var(--rojo);
+  }
+  .banner .marca {
+    position: absolute; right: -40px; top: 50%; transform: translateY(-50%);
+    height: 150%; opacity: .09;
+    filter: brightness(0) invert(1);   /* logo en blanco, muy tenue */
+    pointer-events: none;
+  }
   .perfil { text-align: center; padding: 0 24px 8px; margin-top: -52px; }
   .avatar {
     width: 104px; height: 104px; border-radius: 50%;
-    border: 4px solid #fff; background: #dfe6ee;
+    border: 4px solid #fff; background: #e4e6e8;
     display: flex; align-items: center; justify-content: center;
-    margin: 0 auto 12px; font-size: 36px; font-weight: 600; color: var(--color);
-    object-fit: cover;
+    margin: 0 auto 12px; font-size: 36px; font-weight: 600; color: var(--oscuro);
+    object-fit: cover; position: relative;
   }
   h1 { font-size: 22px; font-weight: 650; }
   .cargo { color: var(--suave); margin-top: 4px; font-size: 15px; }
-  .empresa { color: var(--color); margin-top: 2px; font-size: 15px; font-weight: 600; }
+  .empresa { color: var(--rojo); margin-top: 2px; font-size: 15px; font-weight: 600; }
   .acciones { padding: 20px 24px 8px; display: grid; gap: 10px; }
   .btn {
     display: flex; align-items: center; gap: 12px;
@@ -54,14 +65,15 @@
   .btn:active { transform: scale(.99); }
   .btn.principal { background: var(--color); color: #fff; border-color: var(--color); justify-content: center; font-weight: 600; }
   .btn svg { width: 20px; height: 20px; flex-shrink: 0; }
-  .btn .dato { color: var(--suave); font-size: 14px; margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 55%; }
-  footer { text-align: center; color: var(--suave); font-size: 12px; padding: 16px 24px 24px; }
+  .btn .dato { color: var(--suave); font-size: 14px; margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 64%; }
+  footer { text-align: center; color: var(--suave); font-size: 12px; padding: 20px 24px 28px; }
+  footer img { display: block; width: 150px; max-width: 60%; margin: 0 auto; }
 </style>
 </head>
 <body>
 
 <main class="card">
-  <div class="banner"></div>
+  <div class="banner"><img id="marca" class="marca" alt=""></div>
   <section class="perfil">
     <div id="avatar" class="avatar"></div>
     <h1 id="nombre"></h1>
@@ -82,12 +94,13 @@ const CONTACTO = {
   apellido:  "Parra",
   cargo:     "Ingeniero eléctrico",
   empresa:   "M3 Ingeniería Chile",
-  telefono:  "+56 9 82692807",
+  telefono:  "+56 9 8269 2807",
   whatsapp:  "56982692807",          // solo números, con código de país
   correo:    "miguel.parra@m3eng.com",
-  web:       "https://www.m3eng.com",
+  web:       "https://m3eng.com",
   direccion: "",                     // opcional
-  foto:      ""                      // URL de una foto, o "" para mostrar iniciales
+  foto:      "",                     // "foto.jpg" si subes una foto a tu carpeta; "" = iniciales
+  logo:      "../logo.svg"           // logo compartido (no cambiar)
 };
 /* =========================================================== */
 
@@ -97,7 +110,16 @@ document.title = `${nombreCompleto} · ${c.empresa}`;
 document.getElementById("nombre").textContent = nombreCompleto;
 document.getElementById("cargo").textContent = c.cargo;
 document.getElementById("empresa").textContent = c.empresa;
-document.getElementById("pie").textContent = c.empresa;
+const pie = document.getElementById("pie");
+if (c.logo) {
+  document.getElementById("marca").src = c.logo;
+  const lg = document.createElement("img");
+  lg.src = c.logo; lg.alt = c.empresa;
+  pie.appendChild(lg);
+} else {
+  document.getElementById("marca").remove();
+  pie.textContent = c.empresa;
+}
 
 const av = document.getElementById("avatar");
 if (c.foto) {
@@ -129,9 +151,9 @@ function boton(html, attrs) {
 
 boton(`${ic.guardar}<span>Guardar contacto</span>`, { principal: true, onclick: descargarVCard });
 if (c.telefono) boton(`${ic.tel}<span>Llamar</span><span class="dato">${c.telefono}</span>`, { href: "tel:" + c.telefono.replace(/\s/g, "") });
-if (c.whatsapp) boton(`${ic.wsp}<span>WhatsApp</span>`, { href: "https://wa.me/" + c.whatsapp, blank: true });
+if (c.whatsapp) boton(`${ic.wsp}<span>WhatsApp</span><span class="dato">+${c.whatsapp.replace(/^(\d{2})(\d)(\d{4})(\d{4})$/, "$1 $2 $3 $4")}</span>`, { href: "https://wa.me/" + c.whatsapp, blank: true });
 if (c.correo)   boton(`${ic.mail}<span>Correo</span><span class="dato">${c.correo}</span>`, { href: "mailto:" + c.correo });
-if (c.web)      boton(`${ic.web}<span>Sitio web</span>`, { href: c.web, blank: true });
+if (c.web)      boton(`${ic.web}<span>Sitio web</span><span class="dato">${c.web.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</span>`, { href: c.web, blank: true });
 
 /* Genera el archivo .vcf (vCard) que el celular abre como "Agregar contacto" */
 function descargarVCard() {
